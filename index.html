@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>FC Mobile Tournament | Group Stage Hub</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at 10% 20%, #0a0f1e, #03050b);
+      font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+      color: #eef5ff;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #11161f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #00ff9f;
+      border-radius: 12px;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #03050b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      transition: opacity 0.6s ease;
+      backdrop-filter: blur(4px);
+    }
+    .loader {
+      width: 60px;
+      height: 60px;
+      border: 5px solid rgba(0, 255, 159, 0.2);
+      border-top: 5px solid #00ff9f;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      background: rgba(3, 5, 11, 0.85);
+      backdrop-filter: blur(14px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 1.5rem;
+      z-index: 999;
+      border-bottom: 1px solid rgba(0, 255, 159, 0.25);
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-weight: 800;
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, #ffffff, #00ff9f);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: #cdedff;
+      text-decoration: none;
+      font-weight: 500;
+      transition: 0.2s;
+      font-size: 0.9rem;
+    }
+    .nav-links a:hover { color: #00ff9f; transform: translateY(-2px); }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+    section {
+      margin-bottom: 3rem;
+      scroll-margin-top: 80px;
+    }
+    .section-title {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      border-left: 5px solid #00ff9f;
+      padding-left: 1rem;
+      background: linear-gradient(90deg, rgba(0,255,159,0.1), transparent);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(0,0,0,0.75), rgba(0,20,10,0.7)), url('https://images.unsplash.com/photo-1529900748604-07564a03e7a6?q=80&w=2070&auto=format') center/cover;
+      border-radius: 2rem;
+      padding: 3rem 2rem;
+      text-align: center;
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.6);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+    .hero h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff, #00ff9f);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      margin-bottom: 1.8rem;
+    }
+    .btn-primary {
+      background: #00ff9f;
+      border: none;
+      padding: 0.9rem 2rem;
+      font-weight: bold;
+      font-size: 1.1rem;
+      border-radius: 40px;
+      color: #03050b;
+      cursor: pointer;
+      transition: 0.25s;
+      box-shadow: 0 5px 15px rgba(0,255,159,0.3);
+    }
+    .btn-primary:hover {
+      transform: scale(1.03);
+      background: #00e68c;
+      box-shadow: 0 8px 22px rgba(0,255,159,0.5);
+    }
+
+    /* Prize section directly under register button */
+    .prize-under-hero {
+      margin-top: 2rem;
+      background: linear-gradient(145deg, rgba(10,18,31,0.9), rgba(3,6,14,0.95));
+      backdrop-filter: blur(12px);
+      border-radius: 1.8rem;
+      padding: 1.5rem;
+      border: 1px solid rgba(0, 255, 159, 0.3);
+      transition: all 0.3s ease;
+    }
+    .prize-under-hero:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 255, 159, 0.6);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.4);
+    }
+    .prize-header {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: #ffd966;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .prize-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      justify-content: center;
+      align-items: center;
+    }
+    .prize-item {
+      text-align: center;
+      background: rgba(0,0,0,0.5);
+      padding: 0.8rem 1.2rem;
+      border-radius: 1.2rem;
+      min-width: 110px;
+      transition: 0.2s;
+    }
+    .prize-item:hover {
+      background: rgba(0,255,159,0.1);
+      transform: scale(1.02);
+    }
+    .prize-amount {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #ffd966;
+    }
+    .prize-label {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+    .entry-note {
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      text-align: center;
+      color: #aaa;
+      border-top: 1px dashed rgba(0,255,159,0.3);
+      padding-top: 0.8rem;
+    }
+    .instruction-text {
+      background: #00ff9f10;
+      padding: 0.7rem;
+      border-radius: 2rem;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .glass-card {
+      background: rgba(15, 25, 35, 0.55);
+      backdrop-filter: blur(12px);
+      border-radius: 1.5rem;
+      border: 1px solid rgba(0, 255, 159, 0.2);
+      padding: 1.2rem;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 1rem 0;
+      border-radius: 1rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 600px;
+    }
+    th, td {
+      padding: 12px 8px;
+      text-align: center;
+      border-bottom: 1px solid rgba(0, 255, 159, 0.2);
+    }
+    th {
+      background: rgba(0, 0, 0, 0.6);
+      color: #00ff9f;
+      font-weight: 600;
+    }
+    .top2 {
+      background: rgba(255, 215, 0, 0.2);
+      border-left: 3px solid gold;
+      font-weight: bold;
+    }
+
+    .group-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.2rem;
+    }
+    .tab-btn {
+      background: rgba(255,255,255,0.05);
+      border: none;
+      padding: 0.6rem 1.3rem;
+      border-radius: 40px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: #00ff9f;
+      color: #03050b;
+      box-shadow: 0 0 10px #00ff9f;
+    }
+    .group-table {
+      display: none;
+    }
+    .group-table.active-table {
+      display: block;
+    }
+
+    .fixture-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    .round-category {
+      background: rgba(0,0,0,0.5);
+      border-radius: 1.5rem;
+      padding: 1rem;
+    }
+    .round-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #ffd966;
+      margin-bottom: 1rem;
+    }
+    .matches-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .match-card {
+      background: rgba(0,0,0,0.6);
+      padding: 0.8rem 1rem;
+      border-radius: 1rem;
+      min-width: 180px;
+      flex: 1 1 auto;
+      border-left: 4px solid #00ff9f;
+    }
+    .knockout-bracket {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 1rem;
+      border-radius: 1.5rem;
+    }
+    .bracket-item {
+      background: #0f1722;
+      padding: 0.6rem 1rem;
+      border-radius: 2rem;
+      font-weight: 500;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid rgba(0,255,159,0.2);
+      font-size: 0.9rem;
+      background: rgba(3, 5, 11, 0.5);
+    }
+    .footer-name {
+      background: linear-gradient(135deg, #ffd966, #00ff9f);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 700;
+      font-size: 1rem;
+      display: inline-block;
+      animation: shimmer 2s infinite;
+    }
+    @keyframes shimmer {
+      0% { opacity: 0.8; }
+      50% { opacity: 1; text-shadow: 0 0 5px rgba(0,255,159,0.5); }
+      100% { opacity: 0.8; }
+    }
+
+    @media (max-width: 720px) {
+      .navbar {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .hero h1 { font-size: 1.8rem; }
+      .section-title { font-size: 1.5rem; }
+      .prize-amount { font-size: 1.4rem; }
+      .prize-item { min-width: 90px; padding: 0.5rem 0.8rem; }
+    }
+    canvas#particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    main { position: relative; z-index: 2; }
+  </style>
+</head>
+<body>
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loader"></div>
+</div>
+<canvas id="particles"></canvas>
+<nav class="navbar">
+  <div class="logo">⚽ FC MOBILE CHAMPIONSHIP</div>
+  <div class="nav-links">
+    <a href="#home">Home</a>
+    <a href="#points-table">Standings</a>
+    <a href="#fixtures">Fixtures</a>
+    <a href="#prizes">Prizes</a>
+  </div>
+</nav>
+
+<main>
+  <div class="container">
+    <!-- Hero Section with Register Button + Prize directly under it -->
+    <section id="home">
+      <div class="hero">
+        <h1>FC Mobile Championship</h1>
+        <p>12 players · 4 Groups · Road to Glory</p>
+        <button class="btn-primary" id="registerBtn">🎮 Register Now</button>
+        <div class="instruction-text" id="regMsg"></div>
+        
+        <!-- PRIZE SECTION DIRECTLY UNDER REGISTER BUTTON -->
+        <div class="prize-under-hero" id="prizeSectionHome">
+          <div class="prize-header">
+            <span>💰 PRIZE POOL</span>
+          </div>
+          <div class="prize-items">
+            <div class="prize-item">
+              <div class="prize-amount">₹130</div>
+              <div class="prize-label">🥇 1st Prize</div>
+            </div>
+            <div class="prize-item">
+              <div class="prize-amount">₹90</div>
+              <div class="prize-label">🥈 2nd Prize</div>
+            </div>
+            <div class="prize-item">
+              <div class="prize-amount">₹20</div>
+              <div class="prize-label">⚽ Highest Goal Scorer</div>
+            </div>
+            <div class="prize-item">
+              <div class="prize-amount">₹20</div>
+              <div class="prize-label">🎟️ Entry Fee</div>
+            </div>
+          </div>
+          <div class="entry-note">
+            📌 Points System: Win = 2 pts | Draw = 1 pt | Loss = 0 pts<br>
+            🎯 Total Score = Points + Goals Scored → Top 2 from each group qualify for knockouts
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Points Table Section -->
+    <section id="points-table">
+      <h2 class="section-title">📊 GROUP STANDINGS (Points + Goals = Total Score)</h2>
+      <div class="group-tabs" id="groupTabs"></div>
+      <div id="groupTablesContainer"></div>
+    </section>
+
+    <!-- Fixtures Section (all placeholder matches) -->
+    <section id="fixtures">
+      <h2 class="section-title">🗓 MATCH SCHEDULE & KNOCKOUT BRACKET</h2>
+      <div class="fixture-grid">
+        <div class="round-category">
+          <div class="round-title">🏅 GROUP STAGE FIXTURES</div>
+          <div id="groupMatchesList" class="matches-list"></div>
+        </div>
+        <div class="round-category">
+          <div class="round-title">🏆 KNOCKOUT STAGE (Quarterfinal → Semifinal → Final)</div>
+          <div id="knockoutBracket" class="knockout-bracket"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Additional Prizes reference anchor -->
+    <div id="prizes" style="scroll-margin-top: 80px;"></div>
+  </div>
+  <footer>
+    Made with ⚽ by <span class="footer-name">Shamik Das</span>
+  </footer>
+</main>
+
+<script>
+  // ----------------------------- TOURNAMENT DATA (placeholder players: P1 to P12) ---------------------------------
+  const groups = ['A', 'B', 'C', 'D'];
+  // Helper to generate player names: P1..P12 across groups
+  const allPlayerNames = [];
+  for (let i = 1; i <= 12; i++) allPlayerNames.push(`P${i}`);
+  let idx = 0;
+  const playersData = {
+    A: [],
+    B: [],
+    C: [],
+    D: []
+  };
+  // assign players round robin to groups (3 per group)
+  for (let gr of groups) {
+    playersData[gr] = [];
+    for (let i = 0; i < 3; i++) {
+      playersData[gr].push({
+        name: allPlayerNames[idx++],
+        matches: 0,
+        wins: 0,
+        draws: 0,
+        losses: 0,
+        goals: 0,
+        points: 0,
+        totalScore: 0
+      });
+    }
+  }
+
+  // generate group stage matches (each group: 3 players -> 3 matches)
+  function generateGroupMatches() {
+    let allMatches = [];
+    for (let gr of groups) {
+      const players = playersData[gr].map(p => p.name);
+      if (players.length === 3) {
+        allMatches.push({ group: gr, match: `${players[0]} vs ${players[1]}`, stage: "Group Stage" });
+        allMatches.push({ group: gr, match: `${players[1]} vs ${players[2]}`, stage: "Group Stage" });
+        allMatches.push({ group: gr, match: `${players[2]} vs ${players[0]}`, stage: "Group Stage" });
+      }
+    }
+    return allMatches;
+  }
+
+  // Since matches haven't been played, all stats remain zero.
+  // But for knockout bracket we still show potential qualified (top2 based on totalScore = 0, so picks first two alphabetically)
+  function getQualifiedPlayers() {
+    let qualified = [];
+    for (let gr of groups) {
+      let sorted = [...playersData[gr]].sort((a,b) => {
+        if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+        return a.name.localeCompare(b.name);
+      });
+      qualified.push(...sorted.slice(0,2).map(p => ({ ...p, group: gr })));
+    }
+    return qualified;
+  }
+
+  // Modified knockout stage: swap Grp B to Grp D in the matchups
+  function getKnockoutFixtures() {
+    const qualified = getQualifiedPlayers();
+    if(qualified.length < 8) return [];
+    
+    // Original order: qualified[0] (Grp A 1st), [1] (Grp A 2nd), [2] (Grp B 1st), [3] (Grp B 2nd), 
+    // [4] (Grp C 1st), [5] (Grp C 2nd), [6] (Grp D 1st), [7] (Grp D 2nd)
+    // We need to swap Grp B entries with Grp D entries
+    // Grp B entries are at indices 2 (1st) and 3 (2nd)
+    // Grp D entries are at indices 6 (1st) and 7 (2nd)
+    
+    // Create a copy to modify
+    let modifiedQualified = [...qualified];
+    
+    // Swap Grp B (index 2 & 3) with Grp D (index 6 & 7)
+    // Store Grp B values
+    const grpB1 = modifiedQualified[2];
+    const grpB2 = modifiedQualified[3];
+    // Store Grp D values
+    const grpD1 = modifiedQualified[6];
+    const grpD2 = modifiedQualified[7];
+    
+    // Perform swap
+    modifiedQualified[2] = grpD1;  // Grp D 1st goes to Grp B 1st position
+    modifiedQualified[3] = grpD2;  // Grp D 2nd goes to Grp B 2nd position
+    modifiedQualified[6] = grpB1;  // Grp B 1st goes to Grp D 1st position
+    modifiedQualified[7] = grpB2;  // Grp B 2nd goes to Grp D 2nd position
+    
+    // Create quarterfinal matchups with swapped groups
+    const qf = [
+      { round: "Quarterfinal 1", match: `${modifiedQualified[0].name} (Grp ${modifiedQualified[0].group}) vs ${modifiedQualified[7].name} (Grp ${modifiedQualified[7].group})` },
+      { round: "Quarterfinal 2", match: `${modifiedQualified[1].name} (Grp ${modifiedQualified[1].group}) vs ${modifiedQualified[6].name} (Grp ${modifiedQualified[6].group})` },
+      { round: "Quarterfinal 3", match: `${modifiedQualified[2].name} (Grp ${modifiedQualified[2].group}) vs ${modifiedQualified[5].name} (Grp ${modifiedQualified[5].group})` },
+      { round: "Quarterfinal 4", match: `${modifiedQualified[3].name} (Grp ${modifiedQualified[3].group}) vs ${modifiedQualified[4].name} (Grp ${modifiedQualified[4].group})` }
+    ];
+    
+    const sf = [
+      { round: "Semifinal 1", match: "Winner QF1 vs Winner QF2" },
+      { round: "Semifinal 2", match: "Winner QF3 vs Winner QF4" }
+    ];
+    const final = [{ round: "🏆 FINAL", match: "Winner SF1 vs Winner SF2" }];
+    return [...qf, ...sf, ...final];
+  }
+
+  function renderPointsTable() {
+    const tabsDiv = document.getElementById('groupTabs');
+    const container = document.getElementById('groupTablesContainer');
+    tabsDiv.innerHTML = '';
+    container.innerHTML = '';
+    groups.forEach((gr, idx) => {
+      const btn = document.createElement('button');
+      btn.innerText = `Group ${gr}`;
+      btn.classList.add('tab-btn');
+      if(idx === 0) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.group-table').forEach(t => t.classList.remove('active-table'));
+        document.getElementById(`group-${gr}`).classList.add('active-table');
+      });
+      tabsDiv.appendChild(btn);
+      
+      const tableDiv = document.createElement('div');
+      tableDiv.id = `group-${gr}`;
+      tableDiv.className = `group-table ${idx === 0 ? 'active-table' : ''}`;
+      const sortedPlayers = [...playersData[gr]].sort((a,b) => {
+        if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+        return a.name.localeCompare(b.name);
+      });
+      let html = `<div class="table-wrapper"><table><thead><tr><th>Player</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>Goals</th><th>Pts</th><th>Total Score</th></tr></thead><tbody>`;
+      sortedPlayers.forEach((p, i) => {
+        const top2Class = i < 2 ? 'top2' : '';
+        html += `<tr class="${top2Class}"><td>${p.name}</td><td>${p.matches}</td><td>${p.wins}</td><td>${p.draws}</td><td>${p.losses}</td><td>${p.goals}</td><td>${p.points}</td><td><strong>${p.totalScore}</strong></td></tr>`;
+      });
+      html += `</tbody></table></div>`;
+      tableDiv.innerHTML = html;
+      container.appendChild(tableDiv);
+    });
+  }
+
+  function renderFixtures() {
+    const groupMatches = generateGroupMatches();
+    const matchesDiv = document.getElementById('groupMatchesList');
+    matchesDiv.innerHTML = groupMatches.map(m => `<div class="match-card">📍 Group ${m.group}<br>${m.match}</div>`).join('');
+    const knockoutArr = getKnockoutFixtures();
+    const bracketDiv = document.getElementById('knockoutBracket');
+    bracketDiv.innerHTML = knockoutArr.map(k => `<div class="bracket-item"><strong>${k.round}</strong><br>${k.match}</div>`).join('');
+  }
+
+  // registration handler: redirects to Google Form
+  function setupRegistration() {
+    const registerBtn = document.getElementById('registerBtn');
+    const msgDiv = document.getElementById('regMsg');
+    
+    // Google Form link
+    const googleFormUrl = "https://forms.gle/x27Apz3E5EPNDEsg9";
+    
+    function redirectToForm() {
+      if (msgDiv) {
+        msgDiv.innerHTML = "⚡ Opening registration form...";
+      }
+      setTimeout(() => {
+        window.open(googleFormUrl, "_blank");
+        if (msgDiv) {
+          msgDiv.innerHTML = "✅ Registration form opened! Complete your entry (₹20 fee collected separately).";
+        }
+      }, 200);
+    }
+    
+    if(registerBtn) registerBtn.addEventListener('click', redirectToForm);
+  }
+
+  // particles animation
+  function initParticles() {
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+    let particles = [];
+    const PARTICLE_COUNT = 70;
+    for(let i=0;i<PARTICLE_COUNT;i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: Math.random() * 4 + 2,
+        speedX: (Math.random() - 0.5) * 0.5,
+        speedY: (Math.random() - 0.5) * 0.3 + 0.2,
+        color: `rgba(0, 255, 159, ${Math.random() * 0.5 + 0.2})`
+      });
+    }
+    function draw() {
+      ctx.clearRect(0,0,width,height);
+      for(let p of particles) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        p.x += p.speedX;
+        p.y += p.speedY;
+        if(p.x < 0) p.x = width;
+        if(p.x > width) p.x = 0;
+        if(p.y < 0) p.y = height;
+        if(p.y > height) p.y = 0;
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+    window.addEventListener('resize', () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    });
+  }
+
+  // smooth scroll for nav links
+  document.querySelectorAll('.nav-links a').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      e.preventDefault();
+      let targetId = this.getAttribute('href').substring(1);
+      if(targetId === 'prizes') {
+        const prizeBlock = document.getElementById('prizeSectionHome');
+        if(prizeBlock) {
+          prizeBlock.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+      }
+      const target = document.getElementById(targetId);
+      if(target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // loading hide
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const loader = document.getElementById('loadingOverlay');
+      if(loader) loader.style.opacity = '0';
+      setTimeout(() => { if(loader) loader.style.display = 'none'; }, 500);
+    }, 400);
+    renderPointsTable();
+    renderFixtures();
+    setupRegistration();
+    initParticles();
+  });
+</script>
+</body>
+</html>
